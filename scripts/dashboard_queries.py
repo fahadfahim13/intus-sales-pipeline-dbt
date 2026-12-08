@@ -2,9 +2,10 @@
 
 Each KPI uses exactly the filter of the semantic-layer metric of the same name
 (models/marts/sales/_sales__models.yml), so dashboard and Semantic Layer agree.
+`median` is available on both DuckDB and Redshift.
 """
 
-MART = "main_marts.fct_sales_pipeline_health"
+from project_settings import MART, STAGING_SCHEMA
 
 KPI_SQL = f"""
 select
@@ -16,8 +17,11 @@ select
         / sum(case when is_eligible_active then amount end)                    as stale_pipeline_rate,
     sum(case when requires_follow_up then amount end)                          as pipeline_requiring_follow_up_amount,
     count(case when requires_follow_up then opportunity_id end)                as follow_up_opportunity_count,
+    count(case when requires_follow_up and not is_stale then opportunity_id end)
+                                                                               as follow_up_not_stale_count,
     count(case when is_eligible_active and has_overdue_tasks then opportunity_id end)
                                                                                as overdue_task_opportunity_count,
+    sum(case when is_eligible_active and has_overdue_tasks then amount end)    as overdue_task_pipeline_amount,
     max(reporting_date)                                                        as reporting_date
 from {MART}
 """
@@ -44,6 +48,7 @@ select
     latest_stage                                                    as stage,
     min(latest_stage_sort_order)                                    as sort_order,
     count(*)                                                        as opportunity_count,
+    count(case when is_stale then 1 end)                            as stale_opportunity_count,
     coalesce(sum(amount), 0)                                        as pipeline_amount,
     coalesce(sum(case when is_stale then amount end), 0)            as stale_amount,
     avg(days_in_current_stage)                                      as avg_days_in_stage,
@@ -63,9 +68,12 @@ select
     team_lead,
     latest_stage,
     amount,
+    is_stale,
     days_in_current_stage,
     open_task_count,
     overdue_task_count,
+    days_since_follow_up_basis,
+    follow_up_basis_type,
     days_since_last_task_activity,
     follow_up_reason
 from {MART}
@@ -98,6 +106,6 @@ select
     count(case when is_amount_missing and is_eligible_active then 1 end) as eligible_missing_amount,
     count(case when pipeline_category = 'unknown' then 1 end)            as unknown_stage,
     count(case when not is_owner_on_roster then 1 end)                   as owner_not_on_roster,
-    (select count(*) from main_staging.stg_crm__tasks where is_orphan_task) as orphan_tasks
+    (select count(*) from {STAGING_SCHEMA}.stg_crm__tasks where is_orphan_task) as orphan_tasks
 from {MART}
 """
