@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT.parent / "Fahim_Fahad_Intus_AE_Task.zip"
 SKIP_DIRS = {".git", ".venv", "target", "logs", "dbt_packages", "__pycache__", "_review_copy"}
 SKIP_SUFFIXES = {".duckdb", ".wal", ".pyc"}
+SKIP_FILES = {".user.yml"}  # dbt local user id (gitignored)
 REQUIRED = ["SUMMARY.md", "README.md", "dashboard/dashboard.png", "dashboard/dashboard.pdf",
             "dashboard/index.html", "requirements.txt", "dbt_project.yml"]
 
@@ -23,7 +24,7 @@ def main() -> int:
             rel = path.relative_to(ROOT)
             if path.is_dir() or any(part in SKIP_DIRS for part in rel.parts):
                 continue
-            if path.suffix in SKIP_SUFFIXES or path.name.endswith(".duckdb.wal"):
+            if path.suffix in SKIP_SUFFIXES or path.name in SKIP_FILES or path.name.endswith(".duckdb.wal"):
                 continue
             arcname = (Path(ROOT.name) / rel).as_posix()
             zf.write(path, arcname)
