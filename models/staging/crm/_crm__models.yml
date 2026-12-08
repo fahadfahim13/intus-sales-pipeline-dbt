@@ -1,5 +1,8 @@
 version: 2
 
+# Known source defects: warn at the known count, fail if the count grows (warn_if / error_if).
+# Severity stays "error" on purpose - dbt ignores error_if when severity is "warn".
+
 models:
   - name: stg_crm__opportunities
     description: >
@@ -25,15 +28,17 @@ models:
                 field: employee_id
               config:
                 # Known data issue: OPP-013 is owned by E404, who is not on the roster.
-                # Kept visible as a warning; the mart treats it as an ineligible owner.
-                severity: warn
+                # The mart treats it as an ineligible owner.
+                warn_if: ">0"
+                error_if: ">1"
       - name: amount
         description: Opportunity value. Null when the CRM has no amount.
         data_tests:
           - not_null:
               config:
-                # Known data issue: OPP-010 has no amount. Warn, do not fail the build.
-                severity: warn
+                # Known data issue: OPP-010 has no amount.
+                warn_if: ">0"
+                error_if: ">1"
           - dbt_utils.expression_is_true:
               arguments:
                 expression: ">= 0"
@@ -55,12 +60,15 @@ models:
           arguments:
             expression: "not is_completed or completed_at is not null"
           config:
-            severity: warn
+            # No known defects: any failing row is new and fails the build.
+            warn_if: ">0"
+            error_if: ">0"
       - dbt_utils.expression_is_true:
           arguments:
             expression: "is_completed or completed_at is null"
           config:
-            severity: warn
+            warn_if: ">0"
+            error_if: ">0"
     columns:
       - name: task_id
         description: CRM task id (primary key).
@@ -73,7 +81,8 @@ models:
           - not_null:
               config:
                 # Known data issue: T025 and T026 have no opportunity. Excluded downstream.
-                severity: warn
+                warn_if: ">0"
+                error_if: ">2"
           - relationships:
               arguments:
                 to: ref('stg_crm__opportunities')
@@ -111,7 +120,8 @@ models:
           config:
             # Known data issue: OPP-020 has two stage events at the same second.
             # Resolved deterministically in int_opportunity_current_stage (higher event id wins).
-            severity: warn
+            warn_if: ">0"
+            error_if: ">1"
     columns:
       - name: stage_event_id
         description: Stage event id (primary key, sequential in the CRM log).
@@ -135,7 +145,8 @@ models:
                 values: ["New", "Qualified", "Proposal", "Negotiation", "On Hold", "Closed Won", "Closed Lost"]
               config:
                 # Known data issue: OPP-019 is in 'Discovery', a stage not in the business map.
-                severity: warn
+                warn_if: ">0"
+                error_if: ">1"
       - name: stage_name_raw
         description: Stage name as received (trimmed).
       - name: pipeline_category

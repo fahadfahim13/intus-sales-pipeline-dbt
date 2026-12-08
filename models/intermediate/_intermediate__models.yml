@@ -37,8 +37,9 @@ models:
 
   - name: int_opportunity_task_activity
     description: >
-      One row per opportunity with at least one task (orphan tasks excluded). Task counts and
-      the follow-up activity basis, evaluated against the `reporting_date` var.
+      One row per opportunity with at least one task (orphan tasks excluded). Task counts, the
+      follow-up basis used by the recent-follow-up rule, and the true latest task activity,
+      evaluated against the `reporting_date` var.
     columns:
       - name: opportunity_id
         description: Opportunity id (primary key).
@@ -57,16 +58,22 @@ models:
         description: Latest completion timestamp across completed tasks.
       - name: last_task_created_at
         description: Latest task creation timestamp.
-      - name: last_task_activity_at
-        description: Follow-up activity basis - latest completion, else latest task creation.
+      - name: follow_up_basis_at
+        description: >
+          Timestamp the recent-follow-up rule is evaluated on - latest task completion, else
+          (no completed task) latest task creation.
         data_tests:
           - not_null
-      - name: last_task_activity_type
-        description: Which timestamp last_task_activity_at came from.
+      - name: follow_up_basis_type
+        description: Which timestamp follow_up_basis_at came from.
         data_tests:
           - accepted_values:
               arguments:
                 values: ["completed_task", "task_created"]
+      - name: last_task_activity_at
+        description: True latest task activity - the later of the latest task creation and the latest task completion.
+        data_tests:
+          - not_null
 
 unit_tests:
   - name: test_current_stage_tie_break_and_unmapped_stage
@@ -91,7 +98,9 @@ unit_tests:
     description: >
       Overdue = open + due_date strictly before reporting date (null due date and due on the
       reporting date are not overdue; completed tasks never overdue). Follow-up basis falls
-      back to latest creation when nothing is completed. Orphan tasks are ignored.
+      back to latest creation when nothing is completed. Latest task activity is the later
+      of creation and completion (A: a task created after the last completion wins).
+      Orphan tasks are ignored.
     model: int_opportunity_task_activity
     overrides:
       vars:
@@ -107,5 +116,5 @@ unit_tests:
           - {task_id: "T6", opportunity_id: null, task_status: "Not Started", created_at: "2026-08-10 09:00:00", due_date: "2026-08-01", completed_at: null, is_completed: false, is_open: true, is_orphan_task: true}
     expect:
       rows:
-        - {opportunity_id: "A", task_count: 4, open_task_count: 3, overdue_task_count: 1, completed_task_count: 1, last_task_activity_at: "2026-07-05 10:00:00", last_task_activity_type: "completed_task"}
-        - {opportunity_id: "B", task_count: 1, open_task_count: 1, overdue_task_count: 1, completed_task_count: 0, last_task_activity_at: "2026-08-10 09:00:00", last_task_activity_type: "task_created"}
+        - {opportunity_id: "A", task_count: 4, open_task_count: 3, overdue_task_count: 1, completed_task_count: 1, follow_up_basis_at: "2026-07-05 10:00:00", follow_up_basis_type: "completed_task", last_task_activity_at: "2026-08-03 09:00:00"}
+        - {opportunity_id: "B", task_count: 1, open_task_count: 1, overdue_task_count: 1, completed_task_count: 0, follow_up_basis_at: "2026-08-10 09:00:00", follow_up_basis_type: "task_created", last_task_activity_at: "2026-08-10 09:00:00"}

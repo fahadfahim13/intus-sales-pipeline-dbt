@@ -1,8 +1,9 @@
 -- The mart is a current-state snapshot evaluated "as of" var('reporting_date'). Events
 -- dated after the reporting date mean the var is set earlier than the extract, which would
--- give negative ages and misleading stale / recent flags. Warn rather than fail: it is a
--- run-configuration problem, not a model defect.
-{{ config(severity='warn') }}
+-- give negative ages and misleading stale / recent flags. Deliberately warn-only (no
+-- error_if): a backfill with an earlier reporting_date over a current-state extract always
+-- trips it, and that is a run-configuration choice, not a model defect.
+{{ config(severity='warn', warn_if='>0') }}
 
 select 'stage_change' as event_type, opportunity_id, changed_at as event_at
 from {{ ref('stg_crm__opportunity_stage_history') }}

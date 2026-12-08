@@ -1,9 +1,20 @@
-# Local development profile. DuckDB stands in for Amazon Redshift (no warehouse access for
-# this exercise). A Redshift target would add a second output with type: redshift.
+# DuckDB is the local stand-in for Amazon Redshift (no warehouse access for this exercise).
+# Run against Redshift with: dbt build --target redshift   (after un-commenting below).
 sales_pipeline:
   target: dev
   outputs:
     dev:
       type: duckdb
-      path: sales_pipeline.duckdb
+      path: "{{ env_var('DBT_DUCKDB_PATH', 'sales_pipeline.duckdb') }}"
       threads: 4
+
+    # redshift:
+    #   type: redshift
+    #   host: "{{ env_var('REDSHIFT_HOST') }}"
+    #   port: "{{ env_var('REDSHIFT_PORT', '5439') | as_number }}"
+    #   user: "{{ env_var('REDSHIFT_USER') }}"
+    #   password: "{{ env_var('DBT_ENV_SECRET_REDSHIFT_PASSWORD') }}"
+    #   dbname: "{{ env_var('REDSHIFT_DBNAME') }}"
+    #   schema: "{{ env_var('REDSHIFT_SCHEMA', 'analytics') }}"
+    #   threads: 4
+    #   sslmode: require

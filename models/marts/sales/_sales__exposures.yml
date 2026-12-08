@@ -9,8 +9,9 @@ exposures:
     description: >
       One-page dashboard used by Sales Operations and team leads in the weekly pipeline
       review. KPI row (eligible active pipeline amount, stale pipeline amount, stale pipeline
-      rate, stale opportunity count, pipeline requiring follow-up amount, opportunities with
-      overdue tasks), team-lead comparison, stage bottleneck view and the follow-up queue.
+      rate, stale opportunity count, opportunities with overdue tasks and their amount),
+      team-lead comparison, stage bottleneck view and the follow-up queue (total = pipeline
+      requiring follow-up amount).
       Local build: dashboard/index.html (scripts/build_dashboard.py). Every KPI uses the same
       filters as the semantic-layer metrics it depends on.
     depends_on:
@@ -21,6 +22,7 @@ exposures:
       - metric('stale_opportunity_count')
       - metric('pipeline_requiring_follow_up_amount')
       - metric('overdue_task_opportunity_count')
+      - metric('overdue_task_pipeline_amount')
     owner:
       name: Sales Operations Analytics
       email: sales-ops-analytics@intus.example

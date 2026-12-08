@@ -61,8 +61,9 @@ joined as (
         coalesce(task_activity.completed_task_count, 0)          as completed_task_count,
         task_activity.last_task_completed_at,
         task_activity.last_task_created_at,
-        task_activity.last_task_activity_at,
-        task_activity.last_task_activity_type
+        task_activity.follow_up_basis_at,
+        task_activity.follow_up_basis_type,
+        task_activity.last_task_activity_at
 
     from opportunities
     left join sales_people
@@ -79,6 +80,7 @@ measured as (
     select
         *,
         {{ days_between('latest_stage_changed_at', reporting_date()) }}  as days_in_current_stage,
+        {{ days_between('follow_up_basis_at', reporting_date()) }}       as days_since_follow_up_basis,
         {{ days_between('last_task_activity_at', reporting_date()) }}    as days_since_last_task_activity,
 
         -- Primary (first failing) reason an opportunity is excluded from the active pipeline.
@@ -103,9 +105,9 @@ flagged as (
         eligibility_exclusion_reason is null
             and days_in_current_stage > {{ stale_days }}         as is_stale,
 
-        -- Recent follow-up: activity basis (latest completion, else latest task creation)
+        -- Recent follow-up: follow-up basis (latest completion, else latest task creation)
         -- falls within the last N days. No tasks at all = no recent follow-up.
-        coalesce(days_since_last_task_activity <= {{ recent_days }}, false)
+        coalesce(days_since_follow_up_basis <= {{ recent_days }}, false)
                                                                  as has_recent_follow_up
 
     from measured
@@ -181,8 +183,10 @@ select
     last_task_completed_at,
     last_task_created_at,
     last_task_activity_at,
-    last_task_activity_type,
     days_since_last_task_activity,
+    follow_up_basis_at,
+    follow_up_basis_type,
+    days_since_follow_up_basis,
     has_recent_follow_up,
     requires_follow_up,
     follow_up_reason,

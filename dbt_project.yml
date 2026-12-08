@@ -9,11 +9,19 @@ test-paths: ["tests"]
 macro-paths: ["macros"]
 clean-targets: ["target", "dbt_packages"]
 
+flags:
+  # dbt-core 1.12.8 + v2 semantic YAML: with partial parsing on, editing the mart SQL and
+  # then running a plain `dbt parse` / `dbt build` raised a duplicate-metric error
+  # ("stale_pipeline_rate"). A full parse every time is cheap for a project this size.
+  partial_parse: false
+
 vars:
   # Fixed, reproducible "as of" date for every date-relative rule (stale, overdue,
   # recent follow-up). Default = the day after the latest recorded activity in the
   # extract (last task completion 2026-08-20 10:30), i.e. the morning the snapshot
-  # would be reviewed. Override at run time:
+  # would be reviewed. Kept fixed so every run of this exercise gives the same numbers; a
+  # production default would be current_date, with the var kept for backfills and tests.
+  # Override at run time:
   #   dbt build --vars '{reporting_date: "2026-09-01"}'
   reporting_date: "2026-08-21"
   stale_threshold_days: 14
