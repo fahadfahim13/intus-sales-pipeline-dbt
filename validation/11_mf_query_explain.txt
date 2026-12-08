@@ -1,5 +1,5 @@
 $ ../.venv/Scripts/mf query --metrics stale_pipeline_rate --explain
-v Success 🦄 - query completed after 0.10 seconds
+v Success 🦄 - query completed after 0.14 seconds
 🔎 SQL (remove --explain to see data or add --show-dataflow-plan to see the generated dataflow plan):
 WITH sma_10001_cte AS (
   SELECT

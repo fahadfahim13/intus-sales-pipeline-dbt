@@ -1,24 +1,24 @@
 $ ../.venv/Scripts/dbt seed
-21:44:32  Running with dbt=1.12.8
-21:44:33  Registered adapter: duckdb=1.11.1
-21:44:35  Found 8 models, 77 data tests, 5 seeds, 1 exposure, 7 metrics, 633 macros, 1 semantic model, 3 unit tests
-21:44:35  
-21:44:35  Concurrency: 4 threads (target='dev')
-21:44:35  
-21:44:36  1 of 5 START seed file main_raw.src_crm_opportunities .......................... [RUN]
-21:44:36  2 of 5 START seed file main_raw.src_crm_tasks .................................. [RUN]
-21:44:36  3 of 5 START seed file main_raw.src_opportunity_stage_history .................. [RUN]
-21:44:36  4 of 5 START seed file main_raw.src_sales_people ............................... [RUN]
-21:44:36  4 of 5 OK loaded seed file main_raw.src_sales_people ........................... [INSERT 13 in 0.38s]
-21:44:36  1 of 5 OK loaded seed file main_raw.src_crm_opportunities ...................... [INSERT 20 in 0.41s]
-21:44:36  3 of 5 OK loaded seed file main_raw.src_opportunity_stage_history .............. [INSERT 41 in 0.40s]
-21:44:36  2 of 5 OK loaded seed file main_raw.src_crm_tasks .............................. [INSERT 28 in 0.40s]
-21:44:36  5 of 5 START seed file main_reference.stage_pipeline_category_map .............. [RUN]
-21:44:36  5 of 5 OK loaded seed file main_reference.stage_pipeline_category_map .......... [INSERT 7 in 0.05s]
-21:44:36  
-21:44:36  Finished running 5 seeds in 0 hours 0 minutes and 1.00 seconds (1.00s).
-21:44:37  
-21:44:37  Completed successfully
-21:44:37  
-21:44:37  Done. PASS=5 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=5
+22:12:29  Running with dbt=1.12.8
+22:12:30  Registered adapter: duckdb=1.11.1
+22:12:39  Found 8 models, 78 data tests, 5 seeds, 1 exposure, 8 metrics, 633 macros, 1 semantic model, 3 unit tests
+22:12:39  
+22:12:39  Concurrency: 4 threads (target='dev')
+22:12:39  
+22:12:40  1 of 5 START seed file main_raw.src_crm_opportunities .......................... [RUN]
+22:12:40  2 of 5 START seed file main_raw.src_crm_tasks .................................. [RUN]
+22:12:40  3 of 5 START seed file main_raw.src_opportunity_stage_history .................. [RUN]
+22:12:40  4 of 5 START seed file main_raw.src_sales_people ............................... [RUN]
+22:12:40  1 of 5 OK loaded seed file main_raw.src_crm_opportunities ...................... [INSERT 20 in 0.34s]
+22:12:40  2 of 5 OK loaded seed file main_raw.src_crm_tasks .............................. [INSERT 28 in 0.36s]
+22:12:40  5 of 5 START seed file main_reference.stage_pipeline_category_map .............. [RUN]
+22:12:40  4 of 5 OK loaded seed file main_raw.src_sales_people ........................... [INSERT 13 in 0.37s]
+22:12:40  3 of 5 OK loaded seed file main_raw.src_opportunity_stage_history .............. [INSERT 41 in 0.37s]
+22:12:40  5 of 5 OK loaded seed file main_reference.stage_pipeline_category_map .......... [INSERT 7 in 0.06s]
+22:12:40  
+22:12:40  Finished running 5 seeds in 0 hours 0 minutes and 1.04 seconds (1.04s).
+22:12:41  
+22:12:41  Completed successfully
+22:12:41  
+22:12:41  Done. PASS=5 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=5
 [exit code: 0]

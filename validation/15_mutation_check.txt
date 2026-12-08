@@ -1,11 +1,33 @@
-Mutation check: does the test suite catch an off-by-one in the stale rule?
-Change applied temporarily to models/marts/sales/fct_sales_pipeline_health.sql (line 104):
-    days_in_current_stage > {{ stale_days }}   ->   days_in_current_stage >= {{ stale_days }}
-
-$ dbt test --no-partial-parse --select "test_type:unit"
-1 of 3 FAIL 1 fct_sales_pipeline_health::test_pipeline_health_eligibility_staleness_and_follow_up  [FAIL 1]
-  diff row: O1 (exactly 14 days in stage)  is_stale False->True, requires_follow_up False->True,
-            follow_up_reason NULL->stale_stage, follow_up_status on_track->requires_follow_up
-Done. PASS=2 WARN=0 ERROR=1 SKIP=0 NO-OP=0 REUSED=0 TOTAL=3
-
-Change reverted; the full build in 05_dbt_build.txt runs on the original code.
+$ mutation_check
+mutation applied: days_in_current_stage > {{ stale_days }}  ->  >= {{ stale_days }}
+22:14:27  Running with dbt=1.12.8
+22:14:28  Registered adapter: duckdb=1.11.1
+22:14:37  Found 8 models, 78 data tests, 5 seeds, 1 exposure, 8 metrics, 633 macros, 1 semantic model, 3 unit tests
+22:14:37  
+22:14:37  Concurrency: 4 threads (target='dev')
+22:14:37  
+22:14:37  1 of 3 START unit_test fct_sales_pipeline_health::test_pipeline_health_eligibility_staleness_and_follow_up  [RUN]
+22:14:37  2 of 3 START unit_test int_opportunity_current_stage::test_current_stage_tie_break_and_unmapped_stage  [RUN]
+22:14:37  3 of 3 START unit_test int_opportunity_task_activity::test_task_activity_overdue_and_follow_up_basis  [RUN]
+22:14:39  3 of 3 PASS int_opportunity_task_activity::test_task_activity_overdue_and_follow_up_basis  [PASS in 1.05s]
+22:14:39  2 of 3 PASS int_opportunity_current_stage::test_current_stage_tie_break_and_unmapped_stage  [PASS in 1.09s]
+22:14:39  1 of 3 FAIL 1 fct_sales_pipeline_health::test_pipeline_health_eligibility_staleness_and_follow_up  [FAIL 1 in 1.20s]
+22:14:39  
+22:14:39  Finished running 3 unit tests in 0 hours 0 minutes and 1.62 seconds (1.62s).
+22:14:39  
+22:14:39  Completed with 1 error, 0 partial successes, and 0 warnings:
+22:14:39  
+22:14:39  [ERROR]: in unit_test test_pipeline_health_eligibility_staleness_and_follow_up (models\marts\sales\_sales__models.yml)
+22:14:39    
+actual differs from expected:
+@@,opportunity_id,pipeline_category,...,eligibility_exclusion_reason,is_stale,has_recent_follow_up,requires_follow_up,follow_up_reason,follow_up_status
+→,O1,active,...,NULL,False→True,True,False→True,NULL→stale_stage,on_track→requires_follow_up
+,O2,active,...,NULL,True,False,True,"stale_stage, no_recent_follow_up",requires_follow_up
+...,...,...,...,...,...,...,...,...,...
+22:14:39  
+22:14:39    compiled code at target\compiled\sales_pipeline\models\marts\sales\_sales__models.yml\models\marts\sales\test_pipeline_health_eligibility_staleness_and_follow_up.sql
+22:14:39  
+22:14:39  Done. PASS=2 WARN=0 ERROR=1 SKIP=0 NO-OP=0 REUSED=0 TOTAL=3
+original model restored
+MUTATION CHECK PASSED: unit tests failed on the mutated rule (dbt exit 1), as expected
+[exit code: 0]

@@ -1,4 +1,9 @@
 $ ../.venv/Scripts/python scripts/reconcile_metrics.py
+Rule parameters (reporting date from the mart, the rest from the dbt manifest):
+  reporting_date: 2026-08-21
+  stale_threshold_days: 14
+  recent_follow_up_window_days: 14
+  eligible_owner_roles: ['sales manager', 'sales representative']
 KPI reconciliation (reporting_date 2026-08-21)
                              metric  pandas_from_raw_csv     metricflow  dashboard_sql match
     eligible_active_pipeline_amount       1,070,000.0000 1,070,000.0000 1,070,000.0000    OK
@@ -7,6 +12,7 @@ KPI reconciliation (reporting_date 2026-08-21)
             stale_opportunity_count               7.0000         7.0000         7.0000    OK
 pipeline_requiring_follow_up_amount         849,000.0000   849,000.0000   849,000.0000    OK
      overdue_task_opportunity_count               4.0000         4.0000         4.0000    OK
+       overdue_task_pipeline_amount         694,000.0000   694,000.0000   694,000.0000    OK
 Team-lead reconciliation
    team_lead                              metric       pandas   metricflow  dashboard_sql match
 Casey Nguyen     eligible_active_pipeline_amount 169,000.0000 169,000.0000   169,000.0000    OK
@@ -18,5 +24,6 @@ Jordan Smith pipeline_requiring_follow_up_amount 345,000.0000 345,000.0000   345
   Morgan Lee     eligible_active_pipeline_amount 458,000.0000 458,000.0000   458,000.0000    OK
   Morgan Lee               stale_pipeline_amount 335,000.0000 335,000.0000   335,000.0000    OK
   Morgan Lee pipeline_requiring_follow_up_amount 335,000.0000 335,000.0000   335,000.0000    OK
+Per-opportunity task activity (20 opportunities x 3 columns): OK; follow-up basis differs from the true latest activity on 3 opportunities
 RESULT: ALL MATCH
 [exit code: 0]
