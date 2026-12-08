@@ -1,0 +1,77 @@
+version: 2
+
+# Raw CRM extracts. Loaded as seeds (not DuckDB read_csv external sources) so the project
+# stays warehouse-agnostic: `dbt seed` works unchanged on Redshift, and no DuckDB-only
+# file functions leak into model SQL. Every column is landed as varchar; staging casts.
+
+seeds:
+  - name: src_crm_opportunities
+    description: Raw CRM opportunity extract, one row per opportunity (text-typed landing copy).
+    config:
+      column_types:
+        opportunity_id: varchar
+        opportunity_name: varchar
+        owner_id: varchar
+        amount: varchar
+        created_at: varchar
+        is_test_record: varchar
+
+  - name: src_crm_tasks
+    description: Raw CRM task extract, one row per task (text-typed landing copy).
+    config:
+      column_types:
+        task_id: varchar
+        opportunity_id: varchar
+        task_status: varchar
+        created_at: varchar
+        due_date: varchar
+        completed_at: varchar
+
+  - name: src_opportunity_stage_history
+    description: Raw opportunity stage-change log, one row per stage event (text-typed landing copy).
+    config:
+      column_types:
+        stage_event_id: varchar
+        opportunity_id: varchar
+        stage_name: varchar
+        changed_at: varchar
+
+  - name: src_sales_people
+    description: Raw sales-people roster, one row per employee (text-typed landing copy).
+    config:
+      column_types:
+        employee_id: varchar
+        employee_name: varchar
+        role: varchar
+        team_lead: varchar
+        is_active: varchar
+
+  - name: stage_pipeline_category_map
+    description: >
+      Governed business mapping from CRM stage name to pipeline category, taken verbatim from
+      the Sales Operations definition. Any stage not listed here (or an opportunity with no
+      stage history) is categorised as `unknown` downstream. Matching is case- and
+      whitespace-insensitive.
+    config:
+      column_types:
+        stage_name: varchar
+        pipeline_category: varchar
+        stage_sort_order: integer
+    columns:
+      - name: stage_name
+        description: Canonical CRM stage name.
+        data_tests:
+          - unique
+          - not_null
+      - name: pipeline_category
+        description: Pipeline category the stage rolls up to.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["active", "on_hold", "won", "lost"]
+      - name: stage_sort_order
+        description: Funnel order used to sort stages in reporting.
+        data_tests:
+          - unique
+          - not_null

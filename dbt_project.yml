@@ -1,0 +1,50 @@
+name: sales_pipeline
+version: "1.0.0"
+config-version: 2
+profile: sales_pipeline
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Fixed, reproducible "as of" date for every date-relative rule (stale, overdue,
+  # recent follow-up). Default = the day after the latest recorded activity in the
+  # extract (last task completion 2026-08-20 10:30), i.e. the morning the snapshot
+  # would be reviewed. Override at run time:
+  #   dbt build --vars '{reporting_date: "2026-09-01"}'
+  reporting_date: "2026-08-21"
+  stale_threshold_days: 14
+  recent_follow_up_window_days: 14
+  eligible_owner_roles: ["sales representative", "sales manager"]
+
+seeds:
+  sales_pipeline:
+    +quote_columns: false
+    raw:
+      # Raw extracts are landed as text on purpose: staging owns every cast, exactly as it
+      # would for a COPY'd raw schema in Redshift.
+      +schema: raw
+    reference:
+      +schema: reference
+
+models:
+  sales_pipeline:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+      +schema: marts
+    utilities:
+      +materialized: table
+      +schema: marts
+
+data_tests:
+  sales_pipeline:
+    +store_failures: false

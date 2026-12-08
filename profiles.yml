@@ -1,0 +1,9 @@
+# Local development profile. DuckDB stands in for Amazon Redshift (no warehouse access for
+# this exercise). A Redshift target would add a second output with type: redshift.
+sales_pipeline:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: sales_pipeline.duckdb
+      threads: 4

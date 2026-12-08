@@ -1,0 +1,8 @@
+stage_name,pipeline_category,stage_sort_order
+New,active,1
+Qualified,active,2
+Proposal,active,3
+Negotiation,active,4
+On Hold,on_hold,5
+Closed Won,won,6
+Closed Lost,lost,7
