@@ -1,0 +1,9 @@
+version: 2
+
+data_tests:
+  - name: assert_mart_rows_reconcile_to_source_opportunities
+    description: Mart grain = exactly one row per distinct source opportunity (no drops, no fan-out).
+  - name: assert_eligible_pipeline_amount_reconciles_to_staging
+    description: Eligible active pipeline amount and count recomputed independently from staging match the mart.
+  - name: assert_no_activity_after_reporting_date
+    description: Warns when any stage change or task event is dated after the reporting date.
