@@ -1,0 +1,176 @@
+version: 2
+
+models:
+  - name: stg_crm__opportunities
+    description: >
+      One row per CRM opportunity. Casts the text-landed extract to proper types, trims and
+      upper-cases ids, and converts `is_test_record` to boolean. Blank amounts stay null.
+    columns:
+      - name: opportunity_id
+        description: CRM opportunity id (primary key).
+        data_tests:
+          - unique
+          - not_null
+      - name: opportunity_name
+        description: Opportunity display name.
+        data_tests:
+          - not_null
+      - name: owner_id
+        description: Employee id of the opportunity owner (foreign key to stg_crm__sales_people).
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_crm__sales_people')
+                field: employee_id
+              config:
+                # Known data issue: OPP-013 is owned by E404, who is not on the roster.
+                # Kept visible as a warning; the mart treats it as an ineligible owner.
+                severity: warn
+      - name: amount
+        description: Opportunity value. Null when the CRM has no amount.
+        data_tests:
+          - not_null:
+              config:
+                # Known data issue: OPP-010 has no amount. Warn, do not fail the build.
+                severity: warn
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+      - name: created_at
+        description: Opportunity creation timestamp.
+        data_tests:
+          - not_null
+      - name: is_test_record
+        description: True for test/dummy CRM records.
+        data_tests:
+          - not_null
+
+  - name: stg_crm__tasks
+    description: >
+      One row per CRM task. Adds `is_open` / `is_completed` per the business rule (open =
+      status is not 'Completed') and flags orphan tasks that have no opportunity.
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "not is_completed or completed_at is not null"
+          config:
+            severity: warn
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "is_completed or completed_at is null"
+          config:
+            severity: warn
+    columns:
+      - name: task_id
+        description: CRM task id (primary key).
+        data_tests:
+          - unique
+          - not_null
+      - name: opportunity_id
+        description: Opportunity the task belongs to. Null for orphan tasks.
+        data_tests:
+          - not_null:
+              config:
+                # Known data issue: T025 and T026 have no opportunity. Excluded downstream.
+                severity: warn
+          - relationships:
+              arguments:
+                to: ref('stg_crm__opportunities')
+                field: opportunity_id
+      - name: task_status
+        description: CRM task status.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Completed", "In Progress", "Not Started"]
+      - name: created_at
+        description: Task creation timestamp.
+        data_tests:
+          - not_null
+      - name: due_date
+        description: Task due date. Null when no due date was set (such a task can never be overdue).
+      - name: completed_at
+        description: Task completion timestamp. Null for open tasks.
+      - name: is_completed
+        description: True when task_status is 'Completed' (case-insensitive).
+      - name: is_open
+        description: True when task_status is not 'Completed' (null status counts as open).
+      - name: is_orphan_task
+        description: True when the task has no opportunity_id.
+
+  - name: stg_crm__opportunity_stage_history
+    description: >
+      One row per stage-change event. Stage names are trimmed and matched to the governed
+      stage map case-insensitively; unmapped stages keep their raw name and get
+      pipeline_category = 'unknown'.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ["opportunity_id", "changed_at"]
+          config:
+            # Known data issue: OPP-020 has two stage events at the same second.
+            # Resolved deterministically in int_opportunity_current_stage (higher event id wins).
+            severity: warn
+    columns:
+      - name: stage_event_id
+        description: Stage event id (primary key, sequential in the CRM log).
+        data_tests:
+          - unique
+          - not_null
+      - name: opportunity_id
+        description: Opportunity the event belongs to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_crm__opportunities')
+                field: opportunity_id
+      - name: stage_name
+        description: Canonical stage name when mapped, otherwise the trimmed raw value.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["New", "Qualified", "Proposal", "Negotiation", "On Hold", "Closed Won", "Closed Lost"]
+              config:
+                # Known data issue: OPP-019 is in 'Discovery', a stage not in the business map.
+                severity: warn
+      - name: stage_name_raw
+        description: Stage name as received (trimmed).
+      - name: pipeline_category
+        description: Pipeline category from the stage map; 'unknown' when the stage is not mapped.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["active", "on_hold", "won", "lost", "unknown"]
+      - name: stage_sort_order
+        description: Funnel order of the stage (null for unmapped stages).
+      - name: changed_at
+        description: Timestamp the opportunity entered this stage.
+        data_tests:
+          - not_null
+
+  - name: stg_crm__sales_people
+    description: One row per employee on the sales roster.
+    columns:
+      - name: employee_id
+        description: Employee id (primary key).
+        data_tests:
+          - unique
+          - not_null
+      - name: employee_name
+        description: Employee full name.
+      - name: role
+        description: Job role.
+      - name: team_lead
+        description: Name of the employee's team lead.
+      - name: is_active
+        description: True when the employee is active.
+        data_tests:
+          - not_null
+      - name: is_pipeline_owner_role
+        description: >
+          True when the role is allowed to own active pipeline (var `eligible_owner_roles`:
+          Sales Representative, Sales Manager; case-insensitive).

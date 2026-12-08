@@ -1,0 +1,111 @@
+version: 2
+
+models:
+  - name: int_opportunity_current_stage
+    description: >
+      One row per opportunity with stage history: its latest (current) stage. The latest
+      event is the one with the greatest changed_at; ties on the same timestamp are broken
+      by the higher stage_event_id.
+    columns:
+      - name: opportunity_id
+        description: Opportunity id (primary key).
+        data_tests:
+          - unique
+          - not_null
+      - name: latest_stage_event_id
+        description: Stage event id of the current stage.
+      - name: latest_stage
+        description: Current stage name.
+        data_tests:
+          - not_null
+      - name: pipeline_category
+        description: Pipeline category of the current stage.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["active", "on_hold", "won", "lost", "unknown"]
+      - name: latest_stage_sort_order
+        description: Funnel order of the current stage (null when unmapped).
+      - name: latest_stage_changed_at
+        description: Timestamp the opportunity entered its current stage.
+        data_tests:
+          - not_null
+      - name: stage_change_count
+        description: Number of stage events recorded for the opportunity.
+      - name: has_stage_timestamp_tie
+        description: True when another stage event shares the latest event's timestamp (tie-break applied).
+
+  - name: int_opportunity_task_activity
+    description: >
+      One row per opportunity with at least one task (orphan tasks excluded). Task counts and
+      the follow-up activity basis, evaluated against the `reporting_date` var.
+    columns:
+      - name: opportunity_id
+        description: Opportunity id (primary key).
+        data_tests:
+          - unique
+          - not_null
+      - name: task_count
+        description: All tasks linked to the opportunity.
+      - name: open_task_count
+        description: Tasks whose status is not 'Completed'.
+      - name: overdue_task_count
+        description: Open tasks with a non-null due_date strictly before the reporting date.
+      - name: completed_task_count
+        description: Tasks with status 'Completed'.
+      - name: last_task_completed_at
+        description: Latest completion timestamp across completed tasks.
+      - name: last_task_created_at
+        description: Latest task creation timestamp.
+      - name: last_task_activity_at
+        description: Follow-up activity basis - latest completion, else latest task creation.
+        data_tests:
+          - not_null
+      - name: last_task_activity_type
+        description: Which timestamp last_task_activity_at came from.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["completed_task", "task_created"]
+
+unit_tests:
+  - name: test_current_stage_tie_break_and_unmapped_stage
+    description: >
+      Same-timestamp events resolve to the higher stage_event_id; an unmapped stage
+      ('Discovery') maps to 'unknown'.
+    model: int_opportunity_current_stage
+    given:
+      - input: ref('stg_crm__opportunity_stage_history')
+        rows:
+          - {stage_event_id: 1, opportunity_id: "A", stage_name: "New", pipeline_category: "active", stage_sort_order: 1, changed_at: "2026-08-01 09:00:00"}
+          - {stage_event_id: 2, opportunity_id: "A", stage_name: "Proposal", pipeline_category: "active", stage_sort_order: 3, changed_at: "2026-08-04 09:30:00"}
+          - {stage_event_id: 3, opportunity_id: "A", stage_name: "Negotiation", pipeline_category: "active", stage_sort_order: 4, changed_at: "2026-08-04 09:30:00"}
+          - {stage_event_id: 4, opportunity_id: "B", stage_name: "New", pipeline_category: "active", stage_sort_order: 1, changed_at: "2026-07-01 09:00:00"}
+          - {stage_event_id: 5, opportunity_id: "B", stage_name: "Discovery", pipeline_category: "unknown", stage_sort_order: null, changed_at: "2026-07-30 10:00:00"}
+    expect:
+      rows:
+        - {opportunity_id: "A", latest_stage: "Negotiation", pipeline_category: "active", stage_change_count: 3, has_stage_timestamp_tie: true}
+        - {opportunity_id: "B", latest_stage: "Discovery", pipeline_category: "unknown", stage_change_count: 2, has_stage_timestamp_tie: false}
+
+  - name: test_task_activity_overdue_and_follow_up_basis
+    description: >
+      Overdue = open + due_date strictly before reporting date (null due date and due on the
+      reporting date are not overdue; completed tasks never overdue). Follow-up basis falls
+      back to latest creation when nothing is completed. Orphan tasks are ignored.
+    model: int_opportunity_task_activity
+    overrides:
+      vars:
+        reporting_date: "2026-08-21"
+    given:
+      - input: ref('stg_crm__tasks')
+        rows:
+          - {task_id: "T1", opportunity_id: "A", task_status: "Not Started", created_at: "2026-08-01 09:00:00", due_date: "2026-08-20", completed_at: null, is_completed: false, is_open: true, is_orphan_task: false}
+          - {task_id: "T2", opportunity_id: "A", task_status: "In Progress", created_at: "2026-08-02 09:00:00", due_date: "2026-08-21", completed_at: null, is_completed: false, is_open: true, is_orphan_task: false}
+          - {task_id: "T3", opportunity_id: "A", task_status: "In Progress", created_at: "2026-08-03 09:00:00", due_date: null, completed_at: null, is_completed: false, is_open: true, is_orphan_task: false}
+          - {task_id: "T4", opportunity_id: "A", task_status: "Completed", created_at: "2026-07-01 09:00:00", due_date: "2026-07-02", completed_at: "2026-07-05 10:00:00", is_completed: true, is_open: false, is_orphan_task: false}
+          - {task_id: "T5", opportunity_id: "B", task_status: "Not Started", created_at: "2026-08-10 09:00:00", due_date: "2026-08-01", completed_at: null, is_completed: false, is_open: true, is_orphan_task: false}
+          - {task_id: "T6", opportunity_id: null, task_status: "Not Started", created_at: "2026-08-10 09:00:00", due_date: "2026-08-01", completed_at: null, is_completed: false, is_open: true, is_orphan_task: true}
+    expect:
+      rows:
+        - {opportunity_id: "A", task_count: 4, open_task_count: 3, overdue_task_count: 1, completed_task_count: 1, last_task_activity_at: "2026-07-05 10:00:00", last_task_activity_type: "completed_task"}
+        - {opportunity_id: "B", task_count: 1, open_task_count: 1, overdue_task_count: 1, completed_task_count: 0, last_task_activity_at: "2026-08-10 09:00:00", last_task_activity_type: "task_created"}
