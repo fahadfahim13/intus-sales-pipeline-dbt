@@ -1,0 +1,36 @@
+$ ../.venv/Scripts/mf query --metrics stale_pipeline_rate --explain
+v Success 🦄 - query completed after 0.10 seconds
+🔎 SQL (remove --explain to see data or add --show-dataflow-plan to see the generated dataflow plan):
+WITH sma_10001_cte AS (
+  SELECT
+    is_eligible_active AS opportunity__is_eligible_active
+    , is_stale AS opportunity__is_stale
+    , amount AS __eligible_active_pipeline_amount
+    , amount AS __stale_pipeline_amount
+  FROM "sales_pipeline"."main_marts"."fct_sales_pipeline_health" fct_sales_pipeline_health_src_10000
+)
+SELECT
+  CAST(MAX(subq_6.stale_pipeline_amount) AS DOUBLE) / CAST(NULLIF(MAX(subq_12.eligible_active_pipeline_amount), 0) AS DOUBLE) AS stale_pipeline_rate
+FROM (
+  SELECT
+    SUM(stale_pipeline_amount) AS stale_pipeline_amount
+  FROM (
+    SELECT
+      opportunity__is_stale
+      , __stale_pipeline_amount AS stale_pipeline_amount
+    FROM sma_10001_cte
+  ) subq_2
+  WHERE opportunity__is_stale = true
+) subq_6
+CROSS JOIN (
+  SELECT
+    SUM(eligible_active_pipeline_amount) AS eligible_active_pipeline_amount
+  FROM (
+    SELECT
+      opportunity__is_eligible_active
+      , __eligible_active_pipeline_amount AS eligible_active_pipeline_amount
+    FROM sma_10001_cte
+  ) subq_8
+  WHERE opportunity__is_eligible_active = true
+) subq_12
+[exit code: 0]

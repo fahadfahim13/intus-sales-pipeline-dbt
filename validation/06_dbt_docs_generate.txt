@@ -1,0 +1,10 @@
+$ ../.venv/Scripts/dbt docs generate
+21:44:57  Running with dbt=1.12.8
+21:44:58  Registered adapter: duckdb=1.11.1
+21:45:00  Found 8 models, 77 data tests, 5 seeds, 1 exposure, 7 metrics, 633 macros, 1 semantic model, 3 unit tests
+21:45:00  
+21:45:00  Concurrency: 4 threads (target='dev')
+21:45:00  
+21:45:04  Building catalog
+21:45:04  Catalog written to F:\Jobs-Tasks\intus-analytics-engineer\sales_pipeline_dbt\target\catalog.json
+[exit code: 0]

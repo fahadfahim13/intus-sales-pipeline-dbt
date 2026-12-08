@@ -1,0 +1,3 @@
+$ ../.venv/Scripts/python scripts/build_dashboard.py
+wrote F:\Jobs-Tasks\intus-analytics-engineer\sales_pipeline_dbt\dashboard\index.html
+[exit code: 0]

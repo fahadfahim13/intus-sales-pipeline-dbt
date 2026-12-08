@@ -1,0 +1,4 @@
+$ ../.venv/Scripts/mf query --metrics eligible_active_pipeline_amount,stale_pipeline_amount,stale_pipeline_rate,stale_opportunity_count,pipeline_requiring_follow_up_amount,overdue_task_opportunity_count,eligible_opportunity_count --decimals 4 --csv validation/mf_query_kpis.csv
+v Success 🦄 - query completed after 0.22 seconds
+🖨 Wrote query output to validation\mf_query_kpis.csv
+[exit code: 0]

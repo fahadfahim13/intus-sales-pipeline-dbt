@@ -1,0 +1,8 @@
+$ bash scripts/render_dashboard.sh
+total 360
+drwxr-xr-x 1 Lenovo 197121      0 Dec  9 03:36 .
+drwxr-xr-x 1 Lenovo 197121      0 Dec  9 03:44 ..
+-rw-r--r-- 1 Lenovo 197121 146791 Dec  9 03:45 dashboard.pdf
+-rw-r--r-- 1 Lenovo 197121 192985 Dec  9 03:45 dashboard.png
+-rw-r--r-- 1 Lenovo 197121  18382 Dec  9 03:45 index.html
+[exit code: 0]

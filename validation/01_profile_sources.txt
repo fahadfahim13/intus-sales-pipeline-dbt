@@ -1,0 +1,57 @@
+$ ../.venv/Scripts/python scripts/profile_sources.py
+=== opportunities ===
+rows=20  distinct opportunity_id=20  exact duplicate rows=0
+blank values per column: {'amount': 1}
+values with leading/trailing whitespace: {}
+=== tasks ===
+rows=28  distinct task_id=28  exact duplicate rows=0
+blank values per column: {'opportunity_id': 2, 'due_date': 1, 'completed_at': 13}
+values with leading/trailing whitespace: {}
+=== stage_history ===
+rows=41  distinct stage_event_id=41  exact duplicate rows=0
+blank values per column: {}
+values with leading/trailing whitespace: {}
+=== sales_people ===
+rows=13  distinct employee_id=13  exact duplicate rows=0
+blank values per column: {}
+values with leading/trailing whitespace: {}
+=== opportunities ===
+test records: ['OPP-015']
+null amount: ['OPP-010']
+owner not in sales_people: [{'opportunity_id': 'OPP-013', 'owner_id': 'E404'}]
+is_test_record values: ['false', 'true']
+=== sales_people ===
+employee_id                             role is_active
+       E001             Sales Representative      true
+       E002             Sales Representative      true
+       E003                    Sales Manager      true
+       E004             Sales Representative      true
+       E005             Sales Representative      true
+       E006                    Sales Manager      true
+       E007             Sales Representative     false
+       E008 Sales Development Representative      true
+       E009                Account Executive      true
+       E010             Sales Representative      true
+       E011             Sales Representative      true
+       E012                    Sales Manager     false
+       E013                 Sales Operations      true
+=== stage_history ===
+distinct stage names: ['Closed Lost', 'Closed Won', 'Discovery', 'Negotiation', 'New', 'On Hold', 'Proposal', 'Qualified']
+stage names outside the business mapping: ['discovery']
+opportunities with no stage history: []
+history rows for unknown opportunities: []
+same-timestamp stage changes: {('OPP-020', '2026-08-04 09:30:00'): 2}
+first stage event != opportunity created_at: []
+=== tasks ===
+task_status values: {'Completed': 15, 'Not Started': 7, 'In Progress': 6}
+tasks with no opportunity_id: ['T025', 'T026']
+tasks with null due_date: ['T014']
+completed but no completed_at: []
+completed_at set but status not Completed: []
+completed after due date: ['T001', 'T017', 'T027', 'T028']
+tasks for unknown opportunities: []
+=== date formats and range ===
+distinct timestamp patterns: ['9999-99-99', '9999-99-99 99:99:99']
+latest recorded activity (stage change / task create / task complete): 2026-08-20 10:30:00
+latest due date: 2026-08-25
+[exit code: 0]

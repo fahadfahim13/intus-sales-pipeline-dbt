@@ -1,0 +1,6 @@
+$ ../.venv/Scripts/dbt deps
+21:44:12  Running with dbt=1.12.8
+21:44:13  Installing dbt-labs/dbt_utils
+21:44:15  Installed from version 1.4.2
+21:44:15  Up to date!
+[exit code: 0]

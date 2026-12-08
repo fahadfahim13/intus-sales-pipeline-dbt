@@ -1,0 +1,5 @@
+$ ../.venv/Scripts/dbt parse --no-partial-parse
+21:44:19  Running with dbt=1.12.8
+21:44:20  Registered adapter: duckdb=1.11.1
+21:44:28  Performance info: F:\Jobs-Tasks\intus-analytics-engineer\sales_pipeline_dbt\target\perf_info.json
+[exit code: 0]

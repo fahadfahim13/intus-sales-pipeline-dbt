@@ -1,0 +1,11 @@
+Mutation check: does the test suite catch an off-by-one in the stale rule?
+Change applied temporarily to models/marts/sales/fct_sales_pipeline_health.sql (line 104):
+    days_in_current_stage > {{ stale_days }}   ->   days_in_current_stage >= {{ stale_days }}
+
+$ dbt test --no-partial-parse --select "test_type:unit"
+1 of 3 FAIL 1 fct_sales_pipeline_health::test_pipeline_health_eligibility_staleness_and_follow_up  [FAIL 1]
+  diff row: O1 (exactly 14 days in stage)  is_stale False->True, requires_follow_up False->True,
+            follow_up_reason NULL->stale_stage, follow_up_status on_track->requires_follow_up
+Done. PASS=2 WARN=0 ERROR=1 SKIP=0 NO-OP=0 REUSED=0 TOTAL=3
+
+Change reverted; the full build in 05_dbt_build.txt runs on the original code.

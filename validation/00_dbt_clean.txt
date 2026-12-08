@@ -1,0 +1,8 @@
+$ ../.venv/Scripts/dbt clean
+21:44:05  Running with dbt=1.12.8
+21:44:05  Checking F:\Jobs-Tasks\intus-analytics-engineer\sales_pipeline_dbt\target/*
+21:44:05  Cleaned F:\Jobs-Tasks\intus-analytics-engineer\sales_pipeline_dbt\target/*
+21:44:05  Checking F:\Jobs-Tasks\intus-analytics-engineer\sales_pipeline_dbt\dbt_packages/*
+21:44:06  Cleaned F:\Jobs-Tasks\intus-analytics-engineer\sales_pipeline_dbt\dbt_packages/*
+21:44:06  Finished cleaning all paths.
+[exit code: 0]
